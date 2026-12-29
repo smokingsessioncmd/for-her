@@ -22,7 +22,6 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
-  body.modal-open { overflow: hidden; }
 
   /* ---------- ФОН ---------- */
   .bg {
@@ -71,10 +70,18 @@
     z-index: 3;
     min-height: 100vh;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
     padding: 40px 24px;
+    transition: opacity 0.8s ease, transform 0.8s ease;
   }
+  .stage.hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-20px);
+  }
+
   .content {
     text-align: center;
     max-width: 660px;
@@ -166,16 +173,6 @@
     opacity: 0;
     transition: opacity 0.5s ease;
   }
-  .btn::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 60%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
-    transition: left 0.75s ease;
-  }
   .btn:hover {
     transform: translateY(-4px);
     border-color: rgba(255, 255, 255, 0.5);
@@ -183,41 +180,30 @@
                 0 0 60px -10px rgba(167, 139, 250, 0.4);
   }
   .btn:hover::before { opacity: 1; }
-  .btn:hover::after  { left: 130%; }
   .btn:active { transform: translateY(-1px) scale(0.98); }
   .btn span { position: relative; z-index: 2; }
-  .btn.hide {
-    animation: none;
-    opacity: 0;
-    transform: translateY(10px) scale(0.92);
-    pointer-events: none;
-    transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-  }
 
-  /* ---------- ОВЕРЛЕЙ И ПИСЬМО ---------- */
-  .overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 10;
-    background: rgba(10, 6, 32, 0.62);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.8s ease;
-  }
-  .overlay.show { opacity: 1; pointer-events: auto; }
-
-  .message {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    z-index: 11;
-    width: min(560px, calc(100vw - 40px));
-    max-height: calc(100vh - 80px);
-    overflow-y: auto;
-    padding: 52px 44px 36px;
+  /* ---------- ОСНОВНОЙ ЭКРАН С ПИСЬМОМ И ТЕКСТОМ ---------- */
+  .main-experience {
+    position: relative;
+    z-index: 3;
+    min-height: 100vh;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 40px 20px 60px;
     text-align: center;
+  }
+  .main-experience.show {
+    display: flex;
+    animation: fadeIn 0.8s ease forwards;
+  }
+
+  /* Письмо */
+  .letter-card {
+    width: min(560px, 100%);
+    padding: 44px 36px;
     background: linear-gradient(135deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.03));
     border: 1px solid rgba(255, 255, 255, 0.15);
     border-radius: 28px;
@@ -231,98 +217,22 @@
     font-size: clamp(20px, 4.5vw, 28px);
     line-height: 1.5;
     color: #fdf5ec;
-    opacity: 0;
-    pointer-events: none;
-    transform: translate(-50%, -50%) translateY(30px) scale(0.92);
-    transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
-                transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .message.show {
-    opacity: 1;
-    pointer-events: auto;
-    transform: translate(-50%, -50%) translateY(0) scale(1);
-  }
-  .message p { margin: 0; }
-
-  .modal-close {
-    position: absolute;
-    top: 14px;
-    right: 16px;
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    background: rgba(255, 255, 255, 0.05);
-    color: rgba(255, 255, 255, 0.72);
-    font-family: 'Montserrat', sans-serif;
-    font-style: normal;
-    font-size: 20px;
-    line-height: 1;
-    cursor: pointer;
-    display: grid;
-    place-items: center;
-    transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
-  }
-  .modal-close:hover {
-    background: rgba(255, 255, 255, 0.12);
-    color: #fff;
-    border-color: rgba(255, 255, 255, 0.35);
+    margin-bottom: 40px;
   }
 
-  .message-actions {
-    margin-top: 26px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .listen-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    padding: 14px 32px;
-    font-family: 'Montserrat', sans-serif;
-    font-style: normal;
-    font-weight: 400;
-    font-size: 12px;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: #fff;
-    background: linear-gradient(135deg, #ff7fa8, #a78bfa);
-    border: none;
-    border-radius: 100px;
-    cursor: pointer;
-    box-shadow: 0 16px 40px -12px rgba(255, 127, 168, 0.65),
-                0 0 50px -15px rgba(167, 139, 250, 0.5);
-    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-                box-shadow 0.4s ease, filter 0.4s ease;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .listen-btn:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 22px 50px -12px rgba(255, 127, 168, 0.75);
-    filter: brightness(1.06);
-  }
-  .listen-btn:active { transform: translateY(-1px) scale(0.98); }
-
-  /* ---------- ЭКРАН ПЕСНИ ---------- */
+  /* Блок с текстом песни */
   .lyrics-section {
-    position: relative;
-    z-index: 3;
-    min-height: 100vh;
+    width: min(760px, 100%);
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    padding: 80px 24px 110px;
-    text-align: center;
   }
 
-  .lyrics-head { margin-bottom: 24px; }
+  .lyrics-head {
+    margin-bottom: 16px;
+  }
   .lyrics-head .eyebrow {
-    margin-bottom: 12px;
+    margin-bottom: 8px;
     opacity: 1;
     animation: none;
   }
@@ -375,21 +285,22 @@
     100% { transform: scaleY(1); }
   }
 
-  /* Контейнер сцены текста + ноты */
+  /* Контейнер текста + ноты */
   .lyrics-box {
     position: relative;
-    width: min(760px, 100%);
-    height: clamp(300px, 46vh, 440px);
+    width: 100%;
+    height: clamp(280px, 40vh, 380px);
     display: grid;
     place-items: center;
+    overflow: hidden;
   }
 
   .lyrics-viewport {
     position: absolute;
     inset: 0;
     overflow: hidden;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 20%, #000 80%, transparent 100%);
-    mask-image: linear-gradient(to bottom, transparent 0%, #000 20%, #000 80%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
     transition: opacity 0.9s ease, filter 0.9s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .lyrics-section.outro-active .lyrics-viewport {
@@ -406,6 +317,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    padding: 0 18px; /* Защита от вылезания за края */
     transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
     will-change: transform;
   }
@@ -415,13 +327,14 @@
     padding: 16px 0;
     font-family: 'Cormorant Garamond', serif;
     font-weight: 400;
-    font-size: clamp(22px, 4.2vw, 34px);
+    font-size: clamp(20px, 4.2vw, 32px);
     line-height: 1.35;
     color: rgba(255, 255, 255, 0.34);
     opacity: 0.5;
     filter: blur(1.4px);
     transform: scale(0.94);
     white-space: pre-line;
+    word-break: break-word;
     transition: color 0.8s ease, opacity 0.8s ease, filter 0.8s ease,
                 transform 0.8s cubic-bezier(0.22, 1, 0.36, 1),
                 text-shadow 0.8s ease;
@@ -436,13 +349,13 @@
     color: #fff3e2;
     opacity: 1;
     filter: blur(0);
-    transform: scale(1.06);
+    transform: scale(1.04);
     font-style: italic;
     text-shadow: 0 0 42px rgba(255, 154, 187, 0.55),
                  0 0 12px rgba(255, 214, 180, 0.35);
   }
 
-  /* ---------- АНИМИРОВАННАЯ НОТА ПОСЛЕ ТЕКСТА ---------- */
+  /* ---------- НОТА ПОСЛЕ ТЕКСТА ---------- */
   .outro-note {
     position: absolute;
     inset: 0;
@@ -462,8 +375,8 @@
 
   .outro-aura {
     position: absolute;
-    width: 240px;
-    height: 240px;
+    width: 220px;
+    height: 220px;
     border-radius: 50%;
     background: radial-gradient(circle, rgba(255, 143, 177, 0.32) 0%, rgba(167, 139, 250, 0.14) 45%, transparent 70%);
     filter: blur(8px);
@@ -473,8 +386,8 @@
   }
   .outro-ring {
     position: absolute;
-    width: 170px;
-    height: 170px;
+    width: 160px;
+    height: 160px;
     border-radius: 50%;
     border: 1px solid rgba(255, 190, 214, 0.28);
     box-shadow: 0 0 30px rgba(255, 143, 177, 0.2) inset;
@@ -492,8 +405,8 @@
     box-shadow: 0 0 12px #ffd4b0;
   }
   .outro-ring-2 {
-    width: 230px;
-    height: 230px;
+    width: 220px;
+    height: 220px;
     border-color: rgba(196, 167, 255, 0.16);
     animation-duration: 22s;
     animation-direction: reverse;
@@ -541,149 +454,6 @@
     letter-spacing: 0.04em;
   }
 
-  .outro-particles {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    overflow: visible;
-  }
-  .mini-particle {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    font-size: 18px;
-    line-height: 1;
-    color: #ffb3c9;
-    text-shadow: 0 0 14px rgba(255, 143, 177, 0.8);
-    pointer-events: none;
-    will-change: transform, opacity;
-    animation: particleRise 1.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  }
-  @keyframes particleRise {
-    0% {
-      opacity: 0;
-      transform: translate(-50%, -50%) translate(0px, 0px) scale(0.5) rotate(0deg);
-    }
-    18% { opacity: 0.95; }
-    100% {
-      opacity: 0;
-      transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) scale(1.15) rotate(var(--rot));
-    }
-  }
-
-  .song-btn {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    margin-top: 8px;
-    padding: 14px 30px;
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 300;
-    font-size: 12px;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: #fff;
-    background: linear-gradient(135deg, rgba(255, 143, 177, 0.22), rgba(167, 139, 250, 0.22));
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    border-radius: 100px;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-                box-shadow 0.45s ease, border-color 0.45s ease;
-  }
-  .lyrics-section:not(.playing) .song-btn {
-    animation: softGlow 3.2s ease-in-out infinite;
-  }
-  @keyframes softGlow {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(255, 143, 177, 0); }
-    50%      { box-shadow: 0 0 38px -8px rgba(255, 143, 177, 0.5); }
-  }
-  .song-btn:hover {
-    transform: translateY(-3px);
-    border-color: rgba(255, 255, 255, 0.45);
-    box-shadow: 0 18px 40px -14px rgba(255, 143, 177, 0.5),
-                0 0 50px -12px rgba(167, 139, 250, 0.35);
-  }
-  .song-btn:active { transform: translateY(-1px) scale(0.98); }
-  .song-btn-ico {
-    display: inline-flex;
-    width: 16px;
-    height: 16px;
-    align-items: center;
-    justify-content: center;
-  }
-  .song-btn-ico svg { width: 16px; height: 16px; display: block; }
-  .song-btn .ico-pause { display: none; }
-  .song-btn.playing .ico-play { display: none; }
-  .song-btn.playing .ico-pause { display: block; }
-
-  .song-note {
-    margin-top: 14px;
-    min-height: 1em;
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    color: rgba(255, 255, 255, 0.45);
-  }
-
-  /* ---------- ПЛАВАЮЩАЯ КНОПКА МУЗЫКИ ---------- */
-  .music-toggle {
-    position: fixed;
-    right: 20px;
-    bottom: 22px;
-    z-index: 30;
-    width: 52px;
-    height: 52px;
-    border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    background: rgba(20, 10, 40, 0.55);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    color: #fff;
-    display: grid;
-    place-items: center;
-    cursor: pointer;
-    box-shadow: 0 14px 34px -10px rgba(0, 0, 0, 0.6);
-    opacity: 0;
-    pointer-events: none;
-    transform: translateY(12px) scale(0.9);
-    transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),
-                border-color 0.4s ease, box-shadow 0.4s ease;
-    -webkit-tap-highlight-color: transparent;
-  }
-  body.opened .music-toggle,
-  body.music-playing .music-toggle {
-    opacity: 1;
-    pointer-events: auto;
-    transform: translateY(0) scale(1);
-  }
-  .music-toggle:hover {
-    border-color: rgba(255, 255, 255, 0.45);
-    box-shadow: 0 16px 40px -10px rgba(255, 143, 177, 0.45);
-  }
-  .music-toggle .ico { width: 22px; height: 22px; display: block; }
-  .music-toggle .ico-pause { display: none; }
-  body.music-playing .music-toggle .ico-note { display: none; }
-  body.music-playing .music-toggle .ico-pause { display: block; }
-
-  .pulse-ring {
-    position: absolute;
-    inset: -1px;
-    border-radius: 50%;
-    border: 1px solid rgba(255, 143, 177, 0.6);
-    opacity: 0;
-    pointer-events: none;
-  }
-  body.music-playing .pulse-ring {
-    animation: ringPulse 2.2s ease-out infinite;
-  }
-  @keyframes ringPulse {
-    0%   { transform: scale(1); opacity: 0.7; }
-    100% { transform: scale(1.55); opacity: 0; }
-  }
-
   /* ---------- АНИМАЦИИ ---------- */
   @keyframes fadeIn { to { opacity: 1; } }
   @keyframes letterIn {
@@ -695,16 +465,13 @@
     .eyebrow { margin-bottom: 20px; }
     .subtitle { margin-bottom: 38px; }
     .btn { padding: 16px 38px; font-size: 12px; }
-    .message { padding: 50px 24px 30px; border-radius: 22px; }
-    .listen-btn { padding: 13px 24px; font-size: 11px; letter-spacing: 0.18em; }
-    .lyrics-section { padding: 70px 18px 100px; }
-    .lyrics-box { height: clamp(280px, 46vh, 360px); }
-    .lyric-line { padding: 14px 0; }
-    .song-btn { padding: 13px 24px; font-size: 11px; letter-spacing: 0.18em; }
-    .music-toggle { right: 14px; bottom: 16px; width: 48px; height: 48px; }
-    .outro-aura { width: 200px; height: 200px; }
-    .outro-ring { width: 140px; height: 140px; }
-    .outro-ring-2 { width: 190px; height: 190px; }
+    .letter-card { padding: 30px 24px; border-radius: 22px; margin-bottom: 24px; }
+    .main-experience { padding: 30px 14px 50px; }
+    .lyrics-box { height: clamp(240px, 38vh, 340px); }
+    .lyric-line { padding: 14px 0; font-size: clamp(18px, 4.4vw, 26px); }
+    .outro-aura { width: 180px; height: 180px; }
+    .outro-ring { width: 130px; height: 130px; }
+    .outro-ring-2 { width: 180px; height: 180px; }
   }
 
   /* ---------- УВАЖЕНИЕ К НАСТРОЙКАМ ---------- */
@@ -713,14 +480,9 @@
     .eyebrow, .subtitle, .btn { animation: none; opacity: 1; }
     .title span { animation: none; opacity: 1; transform: none; }
     .btn { transition: none; }
-    .message, .overlay { transition: none; }
     .lyrics-track, .lyric-line, .lyrics-viewport { transition: none; }
-    .song-btn { animation: none !important; transition: none; }
     .eq i { animation: none; }
-    .pulse-ring { animation: none !important; }
-    .music-toggle { transition: none; }
     .note-float, .outro-ring { animation: none; }
-    .mini-particle { display: none; }
   }
 </style>
 </head>
@@ -736,7 +498,7 @@
   <div class="vignette" aria-hidden="true"></div>
 
   <!-- ГЛАВНЫЙ ЭКРАН -->
-  <main class="stage">
+  <main class="stage" id="stage">
     <div class="content">
       <div class="eyebrow">для тебя</div>
       <h1 class="title"></h1>
@@ -745,114 +507,75 @@
     </div>
   </main>
 
-  <!-- ЭКРАН ПЕСНИ -->
-  <section class="lyrics-section" id="lyricsSection">
-    <div class="lyrics-head">
-      <div class="eyebrow">наша песня</div>
-      <div class="song-title">
-        <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        <span class="song-name" id="songName">Сердце 3</span>
-        <span class="song-artist" id="songArtist">— Кот Балу</span>
-      </div>
+  <!-- ОСНОВНОЙ ЭКРАН -->
+  <section class="main-experience" id="mainExperience">
+    <div class="letter-card">
+      <!-- ✏️ Текст письма — поменяй здесь -->
+      <p>Ты — моё любимое место на земле.<br>Спасибо, что ты есть. ❤️</p>
     </div>
 
-    <div class="lyrics-box">
-      <div class="lyrics-viewport" id="lyricsViewport">
-        <div class="lyrics-track" id="lyricsTrack"></div>
+    <div class="lyrics-section" id="lyricsSection">
+      <div class="lyrics-head">
+        <div class="eyebrow">наша песня</div>
+        <div class="song-title">
+          <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="song-name" id="songName">Сердце 3</span>
+          <span class="song-artist" id="songArtist">— Кот Балу</span>
+        </div>
       </div>
 
-      <!-- Анимированная нота в финале (после 2:41) -->
-      <div class="outro-note" id="outroNote" aria-hidden="true">
-        <div class="outro-aura" id="outroAura"></div>
-        <div class="outro-ring"></div>
-        <div class="outro-ring outro-ring-2"></div>
-
-        <div class="note-float">
-          <div class="note-beat" id="noteBeat">
-            <svg class="outro-svg" viewBox="0 0 140 140" aria-hidden="true">
-              <defs>
-                <linearGradient id="noteGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#fff6e9"/>
-                  <stop offset="45%" stop-color="#ffb3c9"/>
-                  <stop offset="100%" stop-color="#c4a7ff"/>
-                </linearGradient>
-              </defs>
-              <g fill="url(#noteGrad)" stroke="url(#noteGrad)" stroke-linejoin="round" stroke-linecap="round">
-                <!-- Штили и перекладина -->
-                <path d="M48 96 V34 L106 20 V82" fill="none" stroke-width="6"/>
-                <path d="M48 34 L106 20 L106 34 L48 48 Z" stroke-width="2"/>
-                <!-- Две нотные головки -->
-                <ellipse cx="37" cy="98" rx="15" ry="10.5" transform="rotate(-18 37 98)"/>
-                <ellipse cx="95" cy="84" rx="15" ry="10.5" transform="rotate(-18 95 84)"/>
-              </g>
-            </svg>
-          </div>
+      <div class="lyrics-box">
+        <div class="lyrics-viewport" id="lyricsViewport">
+          <div class="lyrics-track" id="lyricsTrack"></div>
         </div>
 
-        <div class="outro-caption" id="outroCaption">просто послушай...</div>
-        <div class="outro-particles" id="outroParticles"></div>
+        <!-- Анимированная нота в финале -->
+        <div class="outro-note" id="outroNote" aria-hidden="true">
+          <div class="outro-aura" id="outroAura"></div>
+          <div class="outro-ring"></div>
+          <div class="outro-ring outro-ring-2"></div>
+          <div class="note-float">
+            <div class="note-beat" id="noteBeat">
+              <svg class="outro-svg" viewBox="0 0 140 140" aria-hidden="true">
+                <defs>
+                  <linearGradient id="noteGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#fff6e9"/>
+                    <stop offset="45%" stop-color="#ffb3c9"/>
+                    <stop offset="100%" stop-color="#c4a7ff"/>
+                  </linearGradient>
+                </defs>
+                <g fill="url(#noteGrad)" stroke="url(#noteGrad)" stroke-linejoin="round" stroke-linecap="round">
+                  <path d="M48 96 V34 L106 20 V82" fill="none" stroke-width="6"/>
+                  <path d="M48 34 L106 20 L106 34 L48 48 Z" stroke-width="2"/>
+                  <ellipse cx="37" cy="98" rx="15" ry="10.5" transform="rotate(-18 37 98)"/>
+                  <ellipse cx="95" cy="84" rx="15" ry="10.5" transform="rotate(-18 95 84)"/>
+                </g>
+              </svg>
+            </div>
+          </div>
+          <div class="outro-caption" id="outroCaption">просто послушай...</div>
+        </div>
       </div>
     </div>
-
-    <button class="song-btn" id="songBtn" type="button">
-      <span class="song-btn-ico" aria-hidden="true">
-        <svg class="ico-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
-        <svg class="ico-pause" viewBox="0 0 24 24"><rect x="7" y="5" width="3.5" height="14" rx="1" fill="currentColor"/><rect x="13.5" y="5" width="3.5" height="14" rx="1" fill="currentColor"/></svg>
-      </span>
-      <span id="songBtnText">Включить песню</span>
-    </button>
-
-    <div class="song-note" id="songNote"></div>
   </section>
 
-  <!-- ПИСЬМО -->
-  <div class="overlay" id="overlay" aria-hidden="true"></div>
-  <div class="message" id="message" role="dialog" aria-modal="true" aria-live="polite">
-    <button class="modal-close" id="modalClose" type="button" aria-label="Закрыть">&times;</button>
-    <!-- ✏️ Текст письма — поменяй здесь -->
-    <p>Ты — моё любимое место на земле.<br>Спасибо, что ты есть. ❤️</p>
-    <div class="message-actions">
-      <button class="listen-btn" id="listenBtn" type="button">♪ Послушать нашу песню</button>
-    </div>
-  </div>
-
-  <!-- ПЛАВАЮЩАЯ КНОПКА МУЗЫКИ -->
-  <button class="music-toggle" id="musicToggle" type="button" aria-label="Включить музыку">
-    <svg class="ico ico-note" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="6.2" cy="18" r="2.8" fill="none" stroke="currentColor" stroke-width="1.7"/>
-      <circle cx="17.2" cy="16" r="2.8" fill="none" stroke="currentColor" stroke-width="1.7"/>
-    </svg>
-    <svg class="ico ico-pause" viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="7" y="5" width="3.5" height="14" rx="1" fill="currentColor"/>
-      <rect x="13.5" y="5" width="3.5" height="14" rx="1" fill="currentColor"/>
-    </svg>
-    <span class="pulse-ring" aria-hidden="true"></span>
-  </button>
-
-  <!-- АУДИО: файл song.mp3 (отрывок с 1:55 до конца) лежит рядом с index.html -->
-  <audio id="song" src="song.mp3" preload="auto" loop></audio>
+  <!-- АУДИО (БЕЗ LOOP) -->
+  <audio id="song" src="song.mp3" preload="auto"></audio>
 
 <script>
 (function () {
   'use strict';
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const scrollBehavior = reduceMotion ? 'auto' : 'smooth';
 
   /* ================== НАСТРОЙКИ ✏️ ================== */
 
   const TITLE_TEXT = 'Я тебя люблю';
-
   const SONG_TITLE = 'Сердце 3';
   const SONG_ARTIST = 'Кот Балу';
 
-  // Если используешь обрезанный отрывок с 1:55 (рекомендуется) — оставь 0.
-  // Если загрузишь ПОЛНУЮ песню — поставь 115 (это 1:55 в секундах),
-  // и код сам начнёт воспроизведение с 1:55 и будет считать тайминги от него.
   const FULL_SONG_START = 0;
 
-  // Текст песни (время в секундах от начала отрывка 1:55):
   const LYRICS = [
     { time: 0.00,  text: 'Иногда я вижу, ты стоишь у окна и ждёшь меня' },
     { time: 5.00,  text: 'И не важно, в каком городе мы' },
@@ -868,13 +591,8 @@
     { time: 43.90, text: 'Сколько счастья в моём кармане' }
   ];
 
-  // Время (секунда от начала отрывка), когда текст исчезает и появляется нота.
-  // 2:41 в оригинале минус 1:55 старта = 46 секунд.
-  const OUTRO_START_TIME = 47.0;
-
+  const OUTRO_START_TIME = 46.0;
   const OUTRO_CAPTION = 'просто послушай...';
-
-  const AUTO_LINE_DURATION = 4; // используется только если у всех строк time: 0
 
   /* ================== ЗАГОЛОВОК ================== */
   const titleEl = document.querySelector('.title');
@@ -884,25 +602,19 @@
   }).join('');
 
   /* ================== DOM ================== */
-  const btn = document.getElementById('openBtn');
-  const overlay = document.getElementById('overlay');
-  const message = document.getElementById('message');
-  const modalClose = document.getElementById('modalClose');
-  const listenBtn = document.getElementById('listenBtn');
+  const stage = document.getElementById('stage');
+  const mainExperience = document.getElementById('mainExperience');
+  const openBtn = document.getElementById('openBtn');
+
   const lyricsSection = document.getElementById('lyricsSection');
   const lyricsViewport = document.getElementById('lyricsViewport');
   const lyricsTrack = document.getElementById('lyricsTrack');
-  const songBtn = document.getElementById('songBtn');
-  const songBtnText = document.getElementById('songBtnText');
-  const musicToggle = document.getElementById('musicToggle');
-  const songNote = document.getElementById('songNote');
-  const audio = document.getElementById('song');
 
-  const outroNote = document.getElementById('outroNote');
   const outroAura = document.getElementById('outroAura');
   const noteBeat = document.getElementById('noteBeat');
   const outroCaption = document.getElementById('outroCaption');
-  const outroParticles = document.getElementById('outroParticles');
+
+  const audio = document.getElementById('song');
 
   document.getElementById('songName').textContent = SONG_TITLE;
   document.getElementById('songArtist').textContent = SONG_ARTIST ? '— ' + SONG_ARTIST : '';
@@ -918,22 +630,15 @@
     lines.push(el);
   });
 
-  const hasTimings = LYRICS.some(function (l) {
-    return typeof l.time === 'number' && l.time > 0;
-  });
-
   let activeIdx = -1;
   let outroActive = false;
+  let started = false;
 
   function getEffectiveTime() {
     return Math.max(0, audio.currentTime - FULL_SONG_START);
   }
 
   function getLineIndex(t) {
-    if (!LYRICS.length) return 0;
-    if (!hasTimings) {
-      return Math.min(LYRICS.length - 1, Math.floor(Math.max(0, t) / AUTO_LINE_DURATION));
-    }
     let idx = 0;
     for (let i = 0; i < LYRICS.length; i++) {
       if (t >= LYRICS[i].time) idx = i;
@@ -977,15 +682,10 @@
     if (outroActive === active) return;
     outroActive = active;
     lyricsSection.classList.toggle('outro-active', active);
-    if (active) {
-      spawnMiniParticle();
-    }
   }
 
-  if (lines.length) {
-    setActive(0);
-    centerActive(true);
-  }
+  setActive(0);
+  centerActive(true);
 
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(function () {
@@ -996,64 +696,35 @@
     centerActive(true);
   });
 
-  /* ================== МОДАЛКА / ПИСЬМО ================== */
-  function closeModal() {
-    overlay.classList.remove('show');
-    message.classList.remove('show');
-    document.body.classList.remove('modal-open');
-  }
+  /* ================== КНОПКА «ОТКРЫТЬ» ================== */
+  openBtn.addEventListener('click', function () {
+    if (started) return;
+    started = true;
 
-  function closeModalAndContinue() {
-    closeModal();
+    stage.classList.add('hidden');
     setTimeout(function () {
-      lyricsSection.scrollIntoView({ behavior: scrollBehavior, block: 'start' });
-    }, 180);
-  }
+      stage.style.display = 'none';
+      mainExperience.classList.add('show');
+      setActive(0);
+      centerActive(true);
+      initAndPlayMusic();
+    }, 600);
 
-  btn.addEventListener('click', function () {
-    btn.classList.add('hide');
-    overlay.classList.add('show');
-    message.classList.add('show');
-    document.body.classList.add('opened', 'modal-open');
     for (let i = 0; i < 22; i++) spawnBurst();
   });
 
-  overlay.addEventListener('click', closeModalAndContinue);
-  modalClose.addEventListener('click', closeModalAndContinue);
-
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && overlay.classList.contains('show')) {
-      closeModalAndContinue();
-    }
-  });
-
-  listenBtn.addEventListener('click', function () {
-    closeModal();
-    startSong();
-    setTimeout(function () {
-      lyricsSection.scrollIntoView({ behavior: scrollBehavior, block: 'start' });
-    }, 160);
-  });
-
   /* ================== МУЗЫКА + АНАЛИЗ РИТМА ================== */
-  let started = false;
   let syncRaf = null;
-  let fadeTimer = null;
-
   let audioCtx = null;
   let analyser = null;
   let freqData = null;
   let hasAnalyser = false;
   let smoothedEnergy = 0;
-  let lastParticleTime = 0;
-  let fallbackBeatPhase = 0;
 
-  function initAnalyser() {
-    if (hasAnalyser || reduceMotion) return;
+  function initAndPlayMusic() {
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      if (!audioCtx) {
+      if (AC && !reduceMotion) {
         audioCtx = new AC();
         const source = audioCtx.createMediaElementSource(audio);
         analyser = audioCtx.createAnalyser();
@@ -1064,100 +735,23 @@
         freqData = new Uint8Array(analyser.frequencyBinCount);
         hasAnalyser = true;
       }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(function () {});
-      }
     } catch (e) {
       hasAnalyser = false;
     }
-  }
 
-  function fadeVolumeIn() {
-    clearInterval(fadeTimer);
-    try { audio.volume = 0; } catch (e) {}
-    const start = performance.now();
-    const duration = 1400;
-
-    fadeTimer = setInterval(function () {
-      const p = Math.min(1, (performance.now() - start) / duration);
-      const eased = 1 - Math.pow(1 - p, 2);
-      try { audio.volume = eased; } catch (e) {}
-      if (p >= 1) {
-        try { audio.volume = 1; } catch (e) {}
-        clearInterval(fadeTimer);
-      }
-    }, 40);
-  }
-
-  function startSong() {
-    document.body.classList.add('opened');
-    initAnalyser();
-
-    if (!started) {
-      started = true;
-      if (FULL_SONG_START > 0 && audio.currentTime < FULL_SONG_START) {
-        try { audio.currentTime = FULL_SONG_START; } catch (e) {}
-      } else if (audio.ended || (audio.duration && audio.currentTime >= audio.duration - 0.2)) {
-        try { audio.currentTime = FULL_SONG_START; } catch (e) {}
-      }
-      fadeVolumeIn();
-      for (let i = 0; i < 12; i++) spawnBurst();
+    if (FULL_SONG_START > 0) {
+      try { audio.currentTime = FULL_SONG_START; } catch (e) {}
     }
 
     const p = audio.play();
     if (p && p.catch) {
-      p.catch(function (err) {
-        if (audio.error || err.name === 'NotSupportedError') {
-          songNote.textContent = 'не удалось загрузить song.mp3';
-        } else if (err.name === 'NotAllowedError') {
-          songNote.textContent = 'нажми ещё раз, чтобы включить звук';
-        }
-        updateMusicUI();
-      });
+      p.catch(function () {});
     }
-  }
-
-  function togglePlay() {
-    if (audio.paused) startSong();
-    else audio.pause();
-  }
-
-  function updateMusicUI() {
-    const playing = !audio.paused;
-    const hasProgress = started && audio.currentTime > 0.05;
-
-    document.body.classList.toggle('music-playing', playing);
-    lyricsSection.classList.toggle('playing', playing);
-    songBtn.classList.toggle('playing', playing);
-
-    if (playing) songBtnText.textContent = 'Пауза';
-    else if (hasProgress) songBtnText.textContent = 'Продолжить';
-    else songBtnText.textContent = 'Включить песню';
-
-    musicToggle.setAttribute(
-      'aria-label',
-      playing ? 'Пауза' : (started ? 'Продолжить' : 'Включить музыку')
-    );
-  }
-
-  function updateLyricsAndOutro() {
-    const t = getEffectiveTime();
-
-    if (t >= OUTRO_START_TIME) {
-      setOutro(true);
-    } else {
-      setOutro(false);
-      setActive(getLineIndex(t));
-    }
+    lyricsSection.classList.add('playing');
   }
 
   function startSync() {
-    stopSync();
-
-    if (reduceMotion) {
-      updateLyricsAndOutro();
-      return;
-    }
+    if (syncRaf) cancelAnimationFrame(syncRaf);
 
     function tick() {
       if (audio.paused) return;
@@ -1167,74 +761,34 @@
     tick();
   }
 
-  function stopSync() {
-    if (syncRaf) cancelAnimationFrame(syncRaf);
-    syncRaf = null;
+  function updateLyricsAndOutro() {
+    const t = getEffectiveTime();
+    if (t >= OUTRO_START_TIME) {
+      setOutro(true);
+    } else {
+      setOutro(false);
+      setActive(getLineIndex(t));
+    }
   }
 
   audio.addEventListener('play', function () {
-    updateMusicUI();
+    lyricsSection.classList.add('playing');
     startSync();
   });
 
   audio.addEventListener('pause', function () {
-    updateMusicUI();
-    stopSync();
-  });
-
-  audio.addEventListener('timeupdate', function () {
-    if (!audio.paused) updateLyricsAndOutro();
+    lyricsSection.classList.remove('playing');
+    if (syncRaf) cancelAnimationFrame(syncRaf);
   });
 
   audio.addEventListener('ended', function () {
-    started = false;
-    try { audio.currentTime = FULL_SONG_START; } catch (e) {}
-    updateMusicUI();
-    setOutro(false);
-    setActive(0);
+    lyricsSection.classList.remove('playing');
+    setOutro(true);
   });
 
-  audio.addEventListener('error', function () {
-    songNote.textContent = '♪ не удалось загрузить song.mp3';
-  });
-
-  songBtn.addEventListener('click', togglePlay);
-  musicToggle.addEventListener('click', togglePlay);
-
-  updateMusicUI();
-
-  /* ================== ЧАСТИЦЫ И ПУЛЬС НОТЫ ================== */
-  const PARTICLE_CHARS = ['♪', '♫', '✦', '❤'];
-  const PARTICLE_COLORS = ['#ffb3c9', '#f7d4b0', '#c4a7ff', '#ff8fb1'];
-
-  function spawnMiniParticle() {
-    if (reduceMotion) return;
-    if (outroParticles.childElementCount > 26) return;
-
-    const el = document.createElement('span');
-    el.className = 'mini-particle';
-    el.textContent = PARTICLE_CHARS[(Math.random() * PARTICLE_CHARS.length) | 0];
-    el.style.color = PARTICLE_COLORS[(Math.random() * PARTICLE_COLORS.length) | 0];
-    el.style.fontSize = (13 + Math.random() * 14).toFixed(1) + 'px';
-
-    const angle = Math.random() * Math.PI * 2;
-    const radius = 36 + Math.random() * 68;
-    const dx = Math.cos(angle) * radius + 'px';
-    const dy = (-70 - Math.random() * 85) + 'px';
-    const rot = ((Math.random() - 0.5) * 90).toFixed(0) + 'deg';
-
-    el.style.setProperty('--dx', dx);
-    el.style.setProperty('--dy', dy);
-    el.style.setProperty('--rot', rot);
-
-    outroParticles.appendChild(el);
-    setTimeout(function () {
-      if (el.parentNode) el.parentNode.removeChild(el);
-    }, 2000);
-  }
-
+  /* ================== ПУЛЬС НОТЫ ================== */
   function updateNoteReaction() {
-    if (reduceMotion || !outroNote) return;
+    if (reduceMotion) return;
 
     const now = performance.now();
     let energy = 0;
@@ -1242,7 +796,6 @@
 
     if (hasAnalyser && analyser && freqData && !audio.paused) {
       analyser.getByteFrequencyData(freqData);
-      // Низкие и средне-низкие частоты (бит / бас / основной ритм)
       let sumLow = 0;
       const lowBins = Math.min(10, freqData.length);
       for (let i = 0; i < lowBins; i++) sumLow += freqData[i];
@@ -1254,55 +807,25 @@
       energy = (sumAll / allBins) / 255;
 
       smoothedEnergy = smoothedEnergy * 0.74 + (bass * 0.7 + energy * 0.3) * 0.26;
-
-      // Всплеск частиц на пиках бита
-      if (outroActive && !audio.paused) {
-        const isPeak = smoothedEnergy > 0.16 && smoothedEnergy > (window.__lastEnergy || 0) * 1.18;
-        if (isPeak && now - lastParticleTime > 240) {
-          lastParticleTime = now;
-          spawnMiniParticle();
-          if (Math.random() > 0.55) spawnMiniParticle();
-        }
-      }
-      window.__lastEnergy = smoothedEnergy;
-    } else if (outroActive && !audio.paused) {
-      // Fallback: плавная симуляция пульса, если анализатор недоступен
-      fallbackBeatPhase += 0.09;
-      const wave = Math.pow(Math.max(0, Math.sin(fallbackBeatPhase)), 3);
-      smoothedEnergy = smoothedEnergy * 0.8 + wave * 0.2;
-
-      if (wave > 0.75 && now - lastParticleTime > 520) {
-        lastParticleTime = now;
-        spawnMiniParticle();
-      }
     } else {
-      smoothedEnergy *= 0.92;
+      // Простой fallback для CSS-пульса
+      const wave = (Math.sin(now * 0.005) + 1) * 0.5;
+      smoothedEnergy = smoothedEnergy * 0.85 + wave * 0.15;
     }
 
-    const beatScale = 1 + smoothedEnergy * 0.24;
-    const beatGlow = smoothedEnergy;
-
-    noteBeat.style.setProperty('--beat-scale', beatScale.toFixed(3));
-    noteBeat.style.setProperty('--beat-glow', beatGlow.toFixed(3));
-
+    noteBeat.style.setProperty('--beat-scale', (1 + smoothedEnergy * 0.24).toFixed(3));
+    noteBeat.style.setProperty('--beat-glow', smoothedEnergy.toFixed(3));
     outroAura.style.setProperty('--aura-scale', (1 + smoothedEnergy * 0.36).toFixed(3));
     outroAura.style.setProperty('--aura-opacity', (0.55 + smoothedEnergy * 0.45).toFixed(3));
-
-    // В автономном режиме (если нет анализатора) сами выбрасываем частицы
-    if (outroActive && !audio.paused && !hasAnalyser && now - lastParticleTime > 650) {
-      lastParticleTime = now;
-      spawnMiniParticle();
-    }
   }
 
-  /* ================== СЕРДЕЧКИ НА CANVAS + ОБЩИЙ ЦИКЛ ================== */
+  /* ================== СЕРДЕЧКИ + ЦИКЛ ================== */
   const canvas = document.getElementById('hearts');
   const ctx = canvas.getContext('2d');
 
   let W = 0, H = 0;
   const hearts = [];
   const bursts = [];
-
   const COLORS = ['#ff8fb1', '#ffb3c9', '#f7d4b0', '#c4a7ff', '#ff9fbf'];
 
   function resize() {
@@ -1336,9 +859,7 @@
     ctx.restore();
   }
 
-  function Heart(initial) {
-    this.init(initial);
-  }
+  function Heart(initial) { this.init(initial); }
   Heart.prototype.init = function (initial) {
     this.x = Math.random() * W;
     this.y = initial ? Math.random() * H : H + 40;
@@ -1390,9 +911,7 @@
   Burst.prototype.draw = function () {
     drawHeart(this.x, this.y, this.size, this.rot, this.color, this.alpha);
   };
-  Burst.prototype.isDead = function () {
-    return this.life >= this.maxLife;
-  };
+  Burst.prototype.isDead = function () { return this.life >= this.maxLife; };
 
   function spawnBurst() {
     if (bursts.length < 80) bursts.push(new Burst());
@@ -1403,18 +922,15 @@
 
   function loop() {
     ctx.clearRect(0, 0, W, H);
-
     for (let i = 0; i < hearts.length; i++) {
       hearts[i].update();
       hearts[i].draw();
     }
-
     for (let i = bursts.length - 1; i >= 0; i--) {
       bursts[i].update();
       bursts[i].draw();
       if (bursts[i].isDead()) bursts.splice(i, 1);
     }
-
     updateNoteReaction();
     requestAnimationFrame(loop);
   }
