@@ -484,6 +484,14 @@
     .eq i { animation: none; }
     .note-float, .outro-ring { animation: none; }
   }
+
+  /* Анимации запускаются только когда страница готова */
+body:not(.ready) .eyebrow,
+body:not(.ready) .subtitle,
+body:not(.ready) .btn,
+body:not(.ready) .title span {
+  animation-play-state: paused !important;
+}
 </style>
 </head>
 <body>
@@ -563,8 +571,25 @@
   <audio id="song" src="song.mp3" preload="auto"></audio>
 
 <script>
-(function () {
-  'use strict';
+function revealPage() {
+  document.body.classList.add('ready');
+}
+
+// Запускаем после загрузки шрифтов и минимум одного кадра рендера
+function scheduleReveal() {
+  requestAnimationFrame(function () {
+    requestAnimationFrame(revealPage);
+  });
+}
+
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(scheduleReveal);
+} else {
+  window.addEventListener('load', scheduleReveal);
+}
+
+// Страховка: если шрифты грузятся слишком долго
+setTimeout(revealPage, 1500);
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -941,8 +966,6 @@
   } else {
     loop();
   }
-
-})();
 </script>
 </body>
 </html>
