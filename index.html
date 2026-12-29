@@ -318,7 +318,7 @@
     flex-direction: column;
     align-items: center;
     padding: 0 18px; /* Защита от вылезания за края */
-    transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 1.35s cubic-bezier(0.22, 0.85, 0.25, 1);
     will-change: transform;
   }
 
@@ -335,9 +335,9 @@
     transform: scale(0.94);
     white-space: pre-line;
     word-break: break-word;
-    transition: color 0.8s ease, opacity 0.8s ease, filter 0.8s ease,
-                transform 0.8s cubic-bezier(0.22, 1, 0.36, 1),
-                text-shadow 0.8s ease;
+    transition: color 1.1s ease, opacity 1.1s ease, filter 1.1s ease,
+            transform 1.1s cubic-bezier(0.22, 0.85, 0.25, 1),
+            text-shadow 1.1s ease;
   }
   .lyric-line.near {
     color: rgba(255, 255, 255, 0.58);
@@ -502,7 +502,7 @@
     <div class="content">
       <div class="eyebrow">для тебя</div>
       <h1 class="title"></h1>
-      <p class="subtitle">самое красивое, что случилось со мной</p>
+      <p class="subtitle">самое лучшее, что случилось со мной</p>
       <button class="btn" id="openBtn"><span>Открыть</span></button>
     </div>
   </main>
@@ -511,12 +511,12 @@
   <section class="main-experience" id="mainExperience">
     <div class="letter-card">
       <!-- ✏️ Текст письма — поменяй здесь -->
-      <p>Ты — моё любимое место на земле.<br>Спасибо, что ты есть. ❤️</p>
+      <p>Я не мастер красивых слов, поэтому скажу как есть. Я очень рад, что мы снова общаемся. Ты делаешь мои дни намного лучше, даже если мы просто молча сидим в машине.<br>Спасибо, что ты естьв моей жизни! ❤️</p>
     </div>
 
     <div class="lyrics-section" id="lyricsSection">
       <div class="lyrics-head">
-        <div class="eyebrow">наша песня</div>
+        <div class="eyebrow">твоя песня</div>
         <div class="song-title">
           <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
           <span class="song-name" id="songName">Сердце 3</span>
@@ -570,7 +570,6 @@
 
   /* ================== НАСТРОЙКИ ✏️ ================== */
 
-  const TITLE_TEXT = 'Я тебя люблю';
   const SONG_TITLE = 'Сердце 3';
   const SONG_ARTIST = 'Кот Балу';
 
