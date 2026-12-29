@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0620">
+<title>Для тебя ❤️</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Montserrat:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body { min-height: 100%; }
+
+  body {
+    font-family: 'Montserrat', sans-serif;
+    background: #0a0620;
+    color: #fff;
+    overflow-x: hidden;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* ---------- ФОН ---------- */
+  .bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: radial-gradient(120% 100% at 50% 0%, #2a1444 0%, #1a0b2e 40%, #0a0620 100%);
+    overflow: hidden;
+  }
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.55;
+    mix-blend-mode: screen;
+    animation: float 20s ease-in-out infinite;
+  }
+  .blob-1 { width: 520px; height: 520px; background: #ff5f8f; top: -12%; left: -12%; }
+  .blob-2 { width: 460px; height: 460px; background: #7c4dff; bottom: -15%; right: -12%; animation-delay: -7s; }
+  .blob-3 { width: 380px; height: 380px; background: #ffb86b; top: 42%; left: 52%; opacity: 0.38; animation-delay: -13s; }
+
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33%      { transform: translate(40px, -30px) scale(1.1); }
+    66%      { transform: translate(-30px, 30px) scale(0.95); }
+  }
+
+  #hearts {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .vignette {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: radial-gradient(100% 100% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+  }
+
+  /* ---------- КОНТЕНТ ---------- */
+  .stage {
+    position: relative;
+    z-index: 3;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+  }
+  .content {
+    text-align: center;
+    max-width: 660px;
+    width: 100%;
+  }
+
+  .eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: #f5d1a5;
+    opacity: 0;
+    padding-left: 0.5em;
+    margin-bottom: 28px;
+    animation: fadeIn 1.2s ease 0.15s forwards;
+  }
+
+  .title {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: clamp(48px, 11vw, 112px);
+    line-height: 1.05;
+    letter-spacing: 0.01em;
+    margin-bottom: 22px;
+    filter: drop-shadow(0 6px 34px rgba(255, 143, 177, 0.28));
+  }
+  .title span {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(40px) rotateX(30deg);
+    background: linear-gradient(180deg, #fff6e9 0%, #f7d4b0 45%, #ff9fbf 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: letterIn 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .title .space {
+    display: inline-block;
+    background: none;
+    -webkit-background-clip: initial;
+    background-clip: initial;
+    color: transparent;
+  }
+
+  .subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(18px, 3vw, 24px);
+    color: rgba(255, 255, 255, 0.62);
+    letter-spacing: 0.02em;
+    opacity: 0;
+    margin-bottom: 46px;
+    animation: fadeIn 1.4s ease 1.2s forwards;
+  }
+
+  /* ---------- КНОПКА ---------- */
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 50px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 300;
+    font-size: 13px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: #fff;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 100px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    cursor: pointer;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+    opacity: 0;
+    animation: fadeIn 1.2s ease 1.6s forwards;
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+                border-color 0.5s ease;
+  }
+  .btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255, 143, 177, 0.55), rgba(167, 139, 250, 0.55));
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+  .btn::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+    transition: left 0.75s ease;
+  }
+  .btn:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255, 255, 255, 0.5);
+    box-shadow: 0 24px 50px -12px rgba(255, 143, 177, 0.55),
+                0 0 60px -10px rgba(167, 139, 250, 0.4);
+  }
+  .btn:hover::before { opacity: 1; }
+  .btn:hover::after  { left: 130%; }
+  .btn:active { transform: translateY(-1px) scale(0.98); }
+  .btn span { position: relative; z-index: 2; }
+  .btn.hide {
+    animation: none;
+    opacity: 0;
+    transform: translateY(10px) scale(0.92);
+    pointer-events: none;
+    transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* ---------- ОВЕРЛЕЙ И ПИСЬМО ---------- */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    background: rgba(10, 6, 32, 0.62);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.8s ease;
+  }
+  .overlay.show { opacity: 1; pointer-events: auto; }
+
+  .message {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 11;
+    width: min(560px, calc(100vw - 40px));
+    max-height: calc(100vh - 80px);
+    overflow-y: auto;
+    padding: 40px 44px;
+    text-align: center;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.03));
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 28px;
+    backdrop-filter: blur(30px) saturate(150%);
+    -webkit-backdrop-filter: blur(30px) saturate(150%);
+    box-shadow: 0 40px 100px -20px rgba(0, 0, 0, 0.7),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(20px, 4.5vw, 28px);
+    line-height: 1.5;
+    color: #fdf5ec;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -50%) translateY(30px) scale(0.92);
+    transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .message.show {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(-50%, -50%) translateY(0) scale(1);
+  }
+  .message p { margin: 0; }
+
+  /* ---------- АНИМАЦИИ ---------- */
+  @keyframes fadeIn { to { opacity: 1; } }
+  @keyframes letterIn {
+    to { opacity: 1; transform: translateY(0) rotateX(0); }
+  }
+
+  /* ---------- МОБИЛЬНЫЕ ---------- */
+  @media (max-width: 480px) {
+    .eyebrow { margin-bottom: 20px; }
+    .subtitle { margin-bottom: 38px; }
+    .btn { padding: 16px 38px; font-size: 12px; }
+    .message { padding: 30px 24px; border-radius: 22px; }
+  }
+
+  /* ---------- УВАЖЕНИЕ К НАСТРОЙКАМ ---------- */
+  @media (prefers-reduced-motion: reduce) {
+    .blob { animation: none; }
+    .eyebrow, .subtitle, .btn { animation: none; opacity: 1; }
+    .title span { animation: none; opacity: 1; transform: none; }
+    .btn { transition: none; }
+    .message, .overlay { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="bg" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <canvas id="hearts" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <main class="stage">
+    <div class="content">
+      <div class="eyebrow">для тебя</div>
+      <h1 class="title"></h1>
+      <p class="subtitle">самое лучшее, что случилось со мной</p>
+      <button class="btn" id="openBtn"><span>Открыть</span></button>
+    </div>
+  </main>
+
+  <div class="overlay" id="overlay" aria-hidden="true"></div>
+  <div class="message" id="message" role="dialog" aria-live="polite">
+    <p>Я не мастер красивых слов, поэтому просто скажу как есть. Я очень рад что мы снова общаемся. Ты делаешь мои дни намного лучше, даже если просто молча сидим в машине.<br>Спасибо, что ты есть в моей жизни! ❤️</p>
+  </div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================== ТЕКСТ ЗАГОЛОВКА ==================
+  const TITLE_TEXT = 'Я тебя люблю';
+
+  const titleEl = document.querySelector('.title');
+  titleEl.innerHTML = Array.from(TITLE_TEXT).map((ch, i) => {
+    if (ch === ' ') return '<span class="space">&nbsp;</span>';
+    return '<span style="animation-delay:' + (0.35 + i * 0.055).toFixed(3) + 's">' + ch + '</span>';
+  }).join('');
+
+  /* ================== КНОПКА / ПИСЬМО ================== */
+  const btn      = document.getElementById('openBtn');
+  const overlay  = document.getElementById('overlay');
+  const message  = document.getElementById('message');
+
+  btn.addEventListener('click', function () {
+    btn.classList.add('hide');
+    overlay.classList.add('show');
+    message.classList.add('show');
+    // Всплеск сердечек
+    for (let i = 0; i < 22; i++) spawnBurst();
+  });
+
+  /* ================== СЕРДЕЧКИ НА CANVAS ================== */
+  const canvas = document.getElementById('hearts');
+  const ctx    = canvas.getContext('2d');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let W = 0, H = 0;
+  const hearts = [];
+  const bursts = [];
+
+  const COLORS = ['#ff8fb1', '#ffb3c9', '#f7d4b0', '#c4a7ff', '#ff9fbf'];
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width  = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    canvas.style.width  = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  function drawHeart(x, y, size, rot, color, alpha) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = color;
+    ctx.shadowBlur = size * 1.8;
+    ctx.shadowColor = color;
+    ctx.beginPath();
+    const s = size;
+    ctx.moveTo(0, s * 0.4);
+    ctx.bezierCurveTo(-s * 0.8, -s * 0.2, -s * 1.0, s * 0.7, 0, s * 1.4);
+    ctx.bezierCurveTo( s * 1.0,  s * 0.7,  s * 0.8, -s * 0.2, 0, s * 0.4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function Heart(initial) {
+    this.init(initial);
+  }
+  Heart.prototype.init = function (initial) {
+    this.x = Math.random() * W;
+    this.y = initial ? Math.random() * H : H + 40;
+    this.size = 5 + Math.random() * 13;
+    this.speed = 0.25 + Math.random() * 0.7;
+    this.swayPhase = Math.random() * Math.PI * 2;
+    this.swaySpeed = 0.004 + Math.random() * 0.012;
+    this.swayAmp = 15 + Math.random() * 35;
+    this.alpha = 0.12 + Math.random() * 0.45;
+    this.rot = (Math.random() - 0.5) * 0.5;
+    this.rotSpeed = (Math.random() - 0.5) * 0.008;
+    this.color = COLORS[(Math.random() * COLORS.length) | 0];
+  };
+  Heart.prototype.update = function () {
+    this.y -= this.speed;
+    this.swayPhase += this.swaySpeed;
+    this.rot += this.rotSpeed;
+    if (this.y < -60) this.init(false);
+  };
+  Heart.prototype.draw = function () {
+    const x = this.x + Math.sin(this.swayPhase) * this.swayAmp;
+    drawHeart(x, this.y, this.size, this.rot, this.color, this.alpha);
+  };
+
+  function Burst() {
+    const cx = W / 2;
+    const cy = H / 2;
+    this.x = cx + (Math.random() - 0.5) * 140;
+    this.y = cy + (Math.random() - 0.5) * 80;
+    this.vx = (Math.random() - 0.5) * 3.2;
+    this.vy = -1.5 - Math.random() * 2.8;
+    this.size = 6 + Math.random() * 10;
+    this.alpha = 0.9;
+    this.rot = (Math.random() - 0.5) * 0.6;
+    this.rotSpeed = (Math.random() - 0.5) * 0.05;
+    this.color = COLORS[(Math.random() * COLORS.length) | 0];
+    this.life = 0;
+    this.maxLife = 60 + Math.random() * 45;
+  }
+  Burst.prototype.update = function () {
+    this.x += this.vx;
+    this.y += this.vy;
+    this.vy += 0.02;
+    this.vx *= 0.99;
+    this.rot += this.rotSpeed;
+    this.life++;
+    this.alpha = Math.max(0, 0.9 * (1 - this.life / this.maxLife));
+  };
+  Burst.prototype.draw = function () {
+    drawHeart(this.x, this.y, this.size, this.rot, this.color, this.alpha);
+  };
+  Burst.prototype.isDead = function () {
+    return this.life >= this.maxLife;
+  };
+
+  function spawnBurst() {
+    if (bursts.length < 80) bursts.push(new Burst());
+  }
+
+  // Сколько сердечек на фоне
+  const count = W < 600 ? 14 : 26;
+  for (let i = 0; i < count; i++) hearts.push(new Heart(true));
+
+  function loop() {
+    ctx.clearRect(0, 0, W, H);
+
+    for (let i = 0; i < hearts.length; i++) {
+      hearts[i].update();
+      hearts[i].draw();
+    }
+    for (let i = bursts.length - 1; i >= 0; i--) {
+      bursts[i].update();
+      bursts[i].draw();
+      if (bursts[i].isDead()) bursts.splice(i, 1);
+    }
+    requestAnimationFrame(loop);
+  }
+
+  if (reduceMotion) {
+    // Статичный кадр без анимации
+    for (let i = 0; i < hearts.length; i++) hearts[i].draw();
+  } else {
+    loop();
+  }
+
+})();
+</script>
+</body>
+</html>
