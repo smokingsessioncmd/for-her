@@ -30,6 +30,10 @@
     z-index: 0;
     background: radial-gradient(120% 100% at 50% 0%, #2a1444 0%, #1a0b2e 40%, #0a0620 100%);
     overflow: hidden;
+    transform: scale(var(--bg-scale, 1.03));
+    filter: brightness(var(--bg-brightness, 1)) saturate(var(--bg-saturate, 1));
+    opacity: var(--bg-opacity, 1);
+    will-change: transform, filter, opacity;
   }
   .blob {
     position: absolute;
@@ -862,29 +866,40 @@ setTimeout(revealPage, 1500);
     let energy = 0;
     let bass = 0;
 
-    if (hasAnalyser && analyser && freqData && !audio.paused) {
-      analyser.getByteFrequencyData(freqData);
-      let sumLow = 0;
-      const lowBins = Math.min(10, freqData.length);
-      for (let i = 0; i < lowBins; i++) sumLow += freqData[i];
-      bass = (sumLow / lowBins) / 255;
+    if (!audio.paused) {
+      if (hasAnalyser && analyser && freqData) {
+        analyser.getByteFrequencyData(freqData);
+        let sumLow = 0;
+        const lowBins = Math.min(10, freqData.length);
+        for (let i = 0; i < lowBins; i++) sumLow += freqData[i];
+        bass = (sumLow / lowBins) / 255;
 
-      let sumAll = 0;
-      const allBins = Math.min(48, freqData.length);
-      for (let i = 0; i < allBins; i++) sumAll += freqData[i];
-      energy = (sumAll / allBins) / 255;
+        let sumAll = 0;
+        const allBins = Math.min(48, freqData.length);
+        for (let i = 0; i < allBins; i++) sumAll += freqData[i];
+        energy = (sumAll / allBins) / 255;
 
-      smoothedEnergy = smoothedEnergy * 0.74 + (bass * 0.7 + energy * 0.3) * 0.26;
+        smoothedEnergy = smoothedEnergy * 0.74 + (bass * 0.7 + energy * 0.3) * 0.26;
+      } else {
+        const wave = (Math.sin(now * 0.005) + 1) * 0.5;
+        smoothedEnergy = smoothedEnergy * 0.85 + wave * 0.15;
+      }
     } else {
-      // Простой fallback для CSS-пульса
-      const wave = (Math.sin(now * 0.005) + 1) * 0.5;
-      smoothedEnergy = smoothedEnergy * 0.85 + wave * 0.15;
+      smoothedEnergy *= 0.9;
     }
 
+    // Пульс ноты (как было)
     noteBeat.style.setProperty('--beat-scale', (1 + smoothedEnergy * 0.24).toFixed(3));
     noteBeat.style.setProperty('--beat-glow', smoothedEnergy.toFixed(3));
     outroAura.style.setProperty('--aura-scale', (1 + smoothedEnergy * 0.36).toFixed(3));
     outroAura.style.setProperty('--aura-opacity', (0.55 + smoothedEnergy * 0.45).toFixed(3));
+
+    // Дыхание фона в такт музыке
+    const pulse = Math.min(1, smoothedEnergy * 1.5);
+    document.documentElement.style.setProperty('--bg-scale', (1.03 + pulse * 0.045).toFixed(3));
+    document.documentElement.style.setProperty('--bg-brightness', (1 + pulse * 0.18).toFixed(3));
+    document.documentElement.style.setProperty('--bg-saturate', (1 + pulse * 0.12).toFixed(3));
+    document.documentElement.style.setProperty('--bg-opacity', (0.95 + pulse * 0.05).toFixed(3));
   }
 
   /* ================== СЕРДЕЧКИ + ЦИКЛ ================== */
@@ -908,6 +923,26 @@ setTimeout(revealPage, 1500);
   }
   resize();
   window.addEventListener('resize', resize);
+
+  let lastTrailTime = 0;
+  let lastTrailX = -999;
+  let lastTrailY = -999;
+
+  window.addEventListener('pointerdown', function (e) {
+    spawnTouchSparks(e.clientX, e.clientY, 7);
+  }, { passive: true });
+
+  window.addEventListener('pointermove', function (e) {
+    const now = performance.now();
+    if (now - lastTrailTime < 60) return;
+    const dx = e.clientX - lastTrailX;
+    const dy = e.clientY - lastTrailY;
+    if (dx * dx + dy * dy < 144) return; // минимум 12px между искрами
+    lastTrailTime = now;
+    lastTrailX = e.clientX;
+    lastTrailY = e.clientY;
+    spawnTouchSparks(e.clientX, e.clientY, 1);
+  }, { passive: true });
 
   function drawHeart(x, y, size, rot, color, alpha) {
     ctx.save();
@@ -952,20 +987,22 @@ setTimeout(revealPage, 1500);
     drawHeart(x, this.y, this.size, this.rot, this.color, this.alpha);
   };
 
-  function Burst() {
-    const cx = W / 2;
-    const cy = H / 2;
-    this.x = cx + (Math.random() - 0.5) * 140;
-    this.y = cy + (Math.random() - 0.5) * 80;
-    this.vx = (Math.random() - 0.5) * 3.2;
-    this.vy = -1.5 - Math.random() * 2.8;
-    this.size = 6 + Math.random() * 10;
-    this.alpha = 0.9;
+  function Burst(x, y, isTouch) {
+    const cx = typeof x === 'number' ? x : W / 2;
+    const cy = typeof y === 'number' ? y : H / 2;
+    const spread = isTouch ? 55 : 140;
+
+    this.x = cx + (Math.random() - 0.5) * spread;
+    this.y = cy + (Math.random() - 0.5) * (spread * 0.6);
+    this.vx = (Math.random() - 0.5) * (isTouch ? 2.6 : 3.2);
+    this.vy = (isTouch ? -1.1 - Math.random() * 2.0 : -1.5 - Math.random() * 2.8);
+    this.size = isTouch ? 4 + Math.random() * 7 : 6 + Math.random() * 10;
+    this.alpha = isTouch ? 0.95 : 0.9;
     this.rot = (Math.random() - 0.5) * 0.6;
     this.rotSpeed = (Math.random() - 0.5) * 0.05;
     this.color = COLORS[(Math.random() * COLORS.length) | 0];
     this.life = 0;
-    this.maxLife = 60 + Math.random() * 45;
+    this.maxLife = isTouch ? 45 + Math.random() * 30 : 60 + Math.random() * 45;
   }
   Burst.prototype.update = function () {
     this.x += this.vx;
@@ -974,15 +1011,24 @@ setTimeout(revealPage, 1500);
     this.vx *= 0.99;
     this.rot += this.rotSpeed;
     this.life++;
-    this.alpha = Math.max(0, 0.9 * (1 - this.life / this.maxLife));
+    this.alpha = Math.max(0, (this.alpha || 0.9) * (1 - this.life / this.maxLife));
   };
   Burst.prototype.draw = function () {
     drawHeart(this.x, this.y, this.size, this.rot, this.color, this.alpha);
   };
-  Burst.prototype.isDead = function () { return this.life >= this.maxLife; };
+  Burst.prototype.isDead = function () {
+    return this.life >= this.maxLife;
+  };
 
   function spawnBurst() {
-    if (bursts.length < 80) bursts.push(new Burst());
+    if (bursts.length < 120) bursts.push(new Burst());
+  }
+
+  function spawnTouchSparks(x, y, count) {
+    if (reduceMotion) return;
+    for (let i = 0; i < count; i++) {
+      if (bursts.length < 120) bursts.push(new Burst(x, y, true));
+    }
   }
 
   const count = W < 600 ? 14 : 26;
