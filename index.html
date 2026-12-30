@@ -462,12 +462,22 @@
     transform: scale(0.98);
   }
   .lyric-line.active {
-    color: #fff3e2;
     opacity: 1;
-    filter: blur(0);
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    background: linear-gradient(
+      90deg,
+      #fff6e9 0%,
+      #ffe4c4 var(--karaoke-fill, 100%),
+      rgba(255, 243, 226, 0.38) var(--karaoke-fill, 100%),
+      rgba(255, 243, 226, 0.38) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    filter: blur(0)
+            drop-shadow(0 0 20px rgba(255, 154, 187, 0.55))
+            drop-shadow(0 0 6px rgba(255, 214, 180, 0.35));
     transform: scale(1.04);
-    text-shadow: 0 0 42px rgba(255, 154, 187, 0.55),
-                 0 0 12px rgba(255, 214, 180, 0.35);
   }
 
   /* ---------- НОТА ПОСЛЕ ТЕКСТА ---------- */
@@ -852,6 +862,9 @@ setTimeout(revealPage, 1500);
       el.classList.toggle('active', i === idx);
       el.classList.toggle('near', Math.abs(i - idx) === 1);
     });
+    if (lines[idx]) {
+      lines[idx].style.setProperty('--karaoke-fill', '0%');
+    }
 
     centerActive(false);
 
@@ -961,11 +974,26 @@ setTimeout(revealPage, 1500);
 
   function updateLyricsAndOutro() {
     const t = getEffectiveTime();
+
     if (t >= OUTRO_START_TIME) {
       setOutro(true);
-    } else {
-      setOutro(false);
-      setActive(getLineIndex(Math.max(0, t - LYRIC_DELAY)));
+      return;
+    }
+
+    setOutro(false);
+
+    const shifted = Math.max(0, t - LYRIC_DELAY);
+    const idx = getLineIndex(shifted);
+    setActive(idx);
+
+    if (activeIdx >= 0 && lines[activeIdx]) {
+      const start = LYRICS[activeIdx].time + LYRIC_DELAY;
+      const end = (activeIdx + 1 < LYRICS.length)
+        ? LYRICS[activeIdx + 1].time + LYRIC_DELAY
+        : OUTRO_START_TIME;
+      const span = Math.max(0.1, end - start);
+      const p = Math.max(0, Math.min(1, (t - start) / span));
+      lines[activeIdx].style.setProperty('--karaoke-fill', (p * 100).toFixed(1) + '%');
     }
   }
 
