@@ -61,7 +61,8 @@
     opacity: 0.55;
     mix-blend-mode: screen;
     animation: float 20s ease-in-out infinite;
-    transition: opacity 1.6s ease, filter 1.6s ease;
+    transition: opacity 3s cubic-bezier(0.22, 1, 0.36, 1),
+                filter 3s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .blob-1 { width: 520px; height: 520px; background: #ff5f8f; top: -12%; left: -12%; }
   .blob-2 { width: 460px; height: 460px; background: #7c4dff; bottom: -15%; right: -12%; animation-delay: -7s; }
@@ -94,12 +95,12 @@
     inset: 0;
     background: radial-gradient(circle at 50% 50%, transparent 32%, rgba(5, 2, 16, 0.72) 100%);
     opacity: 0;
-    transition: opacity 1.6s ease;
+    transition: opacity 3s cubic-bezier(0.22, 1, 0.36, 1);
     pointer-events: none;
   }
 
   #hearts {
-    transition: opacity 1.6s ease;
+    transition: opacity 3s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   body.outro-active .blob {
