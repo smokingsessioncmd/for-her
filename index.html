@@ -223,6 +223,8 @@
     padding: 40px 20px 60px;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    overscroll-behavior-y: contain;
     text-align: center;
     opacity: 0;
     visibility: hidden;
@@ -464,7 +466,6 @@
     opacity: 1;
     filter: blur(0);
     transform: scale(1.04);
-    font-style: italic;
     text-shadow: 0 0 42px rgba(255, 154, 187, 0.55),
                  0 0 12px rgba(255, 214, 180, 0.35);
   }
@@ -843,6 +844,8 @@ setTimeout(revealPage, 1500);
   function setActive(idx) {
     idx = Math.max(0, Math.min(LYRICS.length - 1, idx));
     if (idx === activeIdx) return;
+
+    const isFirst = activeIdx === -1;
     activeIdx = idx;
 
     lines.forEach(function (el, i) {
@@ -851,6 +854,19 @@ setTimeout(revealPage, 1500);
     });
 
     centerActive(false);
+
+    // Микровсплеск искр при смене строки (кроме самой первой и финала)
+    if (!isFirst && !outroActive && !reduceMotion) {
+      const rect = lyricsViewport.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+
+      for (let i = 0; i < 5; i++) {
+        const ox = cx + (Math.random() - 0.5) * 90;
+        const oy = cy + (Math.random() - 0.5) * 30;
+        spawnTouchSparks(ox, oy, 1);
+      }
+    }
   }
 
   function setOutro(active) {
@@ -941,13 +957,15 @@ setTimeout(revealPage, 1500);
     tick();
   }
 
+  const LYRIC_DELAY = 0.5; // задержка текста в секундах
+
   function updateLyricsAndOutro() {
     const t = getEffectiveTime();
     if (t >= OUTRO_START_TIME) {
       setOutro(true);
     } else {
       setOutro(false);
-      setActive(getLineIndex(t));
+      setActive(getLineIndex(Math.max(0, t - LYRIC_DELAY)));
     }
   }
 
