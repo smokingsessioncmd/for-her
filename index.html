@@ -66,20 +66,24 @@
 
   /* ---------- ГЛАВНЫЙ ЭКРАН ---------- */
   .stage {
-    position: relative;
-    z-index: 3;
-    min-height: 100vh;
+    position: fixed;
+    inset: 0;
+    z-index: 4;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     padding: 40px 24px;
-    transition: opacity 0.8s ease, transform 0.8s ease;
+    overflow-y: auto;
+    transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                filter 0.85s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .stage.hidden {
     opacity: 0;
     pointer-events: none;
-    transform: translateY(-20px);
+    transform: scale(0.94) translateY(-24px);
+    filter: blur(8px);
   }
 
   .content {
@@ -185,19 +189,52 @@
 
   /* ---------- ОСНОВНОЙ ЭКРАН С ПИСЬМОМ И ТЕКСТОМ ---------- */
   .main-experience {
-    position: relative;
+    position: fixed;
+    inset: 0;
     z-index: 3;
-    min-height: 100vh;
-    display: none;
+    display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
     padding: 40px 20px 60px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     text-align: center;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: scale(1.04) translateY(28px);
+    filter: blur(6px);
+    transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 1s cubic-bezier(0.16, 1, 0.3, 1),
+                filter 1s cubic-bezier(0.16, 1, 0.3, 1),
+                visibility 1s;
   }
   .main-experience.show {
-    display: flex;
-    animation: fadeIn 0.8s ease forwards;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+    filter: blur(0);
+  }
+
+  /* Плавное появление письма и текста с лёгкой задержкой */
+  .letter-card,
+  .lyrics-section {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .main-experience.show .letter-card {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0.15s;
+  }
+  .main-experience.show .lyrics-section {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0.3s;
   }
 
   /* Письмо */
@@ -728,15 +765,20 @@ setTimeout(revealPage, 1500);
     started = true;
 
     stage.classList.add('hidden');
+    for (let i = 0; i < 22; i++) spawnBurst();
+
+    // Второй экран начинает проявляться, пока первый ещё растворяется
     setTimeout(function () {
-      stage.style.display = 'none';
       mainExperience.classList.add('show');
       setActive(0);
       centerActive(true);
       initAndPlayMusic();
-    }, 600);
+    }, 260);
 
-    for (let i = 0; i < 22; i++) spawnBurst();
+    // Убираем первый экран после завершения его анимации
+    setTimeout(function () {
+      stage.style.display = 'none';
+    }, 950);
   });
 
   /* ================== МУЗЫКА + АНАЛИЗ РИТМА ================== */
