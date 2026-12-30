@@ -61,6 +61,7 @@
     opacity: 0.55;
     mix-blend-mode: screen;
     animation: float 20s ease-in-out infinite;
+    transition: opacity 1.6s ease, filter 1.6s ease;
   }
   .blob-1 { width: 520px; height: 520px; background: #ff5f8f; top: -12%; left: -12%; }
   .blob-2 { width: 460px; height: 460px; background: #7c4dff; bottom: -15%; right: -12%; animation-delay: -7s; }
@@ -85,6 +86,33 @@
     z-index: 2;
     pointer-events: none;
     background: radial-gradient(100% 100% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+  }
+
+  .vignette::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 50%, transparent 32%, rgba(5, 2, 16, 0.72) 100%);
+    opacity: 0;
+    transition: opacity 1.6s ease;
+    pointer-events: none;
+  }
+
+  #hearts {
+    transition: opacity 1.6s ease;
+  }
+
+  body.outro-active .blob {
+    opacity: 0.24;
+    filter: blur(105px) brightness(0.75);
+  }
+
+  body.outro-active .vignette::after {
+    opacity: 1;
+  }
+
+  body.outro-active #hearts {
+    opacity: 0.45;
   }
 
   /* ---------- ГЛАВНЫЙ ЭКРАН ---------- */
@@ -462,22 +490,12 @@
     transform: scale(0.98);
   }
   .lyric-line.active {
+    color: #fff3e2;
     opacity: 1;
-    color: transparent;
-    -webkit-text-fill-color: transparent;
-    background: linear-gradient(
-      90deg,
-      #fff6e9 0%,
-      #ffe4c4 var(--karaoke-fill, 100%),
-      rgba(255, 243, 226, 0.38) var(--karaoke-fill, 100%),
-      rgba(255, 243, 226, 0.38) 100%
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    filter: blur(0)
-            drop-shadow(0 0 20px rgba(255, 154, 187, 0.55))
-            drop-shadow(0 0 6px rgba(255, 214, 180, 0.35));
+    filter: blur(0);
     transform: scale(1.04);
+    text-shadow: 0 0 42px rgba(255, 154, 187, 0.55),
+                 0 0 12px rgba(255, 214, 180, 0.35);
   }
 
   /* ---------- НОТА ПОСЛЕ ТЕКСТА ---------- */
@@ -862,9 +880,6 @@ setTimeout(revealPage, 1500);
       el.classList.toggle('active', i === idx);
       el.classList.toggle('near', Math.abs(i - idx) === 1);
     });
-    if (lines[idx]) {
-      lines[idx].style.setProperty('--karaoke-fill', '0%');
-    }
 
     centerActive(false);
 
@@ -886,6 +901,7 @@ setTimeout(revealPage, 1500);
     if (outroActive === active) return;
     outroActive = active;
     lyricsSection.classList.toggle('outro-active', active);
+    document.body.classList.toggle('outro-active', active);
   }
 
   setActive(0);
@@ -929,20 +945,35 @@ setTimeout(revealPage, 1500);
   let freqData = null;
   let hasAnalyser = false;
   let smoothedEnergy = 0;
+  let gainNode = null;
+  let fadeTimer = null;
 
   function initAndPlayMusic() {
+    const FADE_DURATION = 2.6; // секунды плавного нарастания
+
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (AC && !reduceMotion) {
         audioCtx = new AC();
         const source = audioCtx.createMediaElementSource(audio);
+
+        gainNode = audioCtx.createGain();
+        gainNode.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+
         analyser = audioCtx.createAnalyser();
         analyser.fftSize = 256;
         analyser.smoothingTimeConstant = 0.78;
-        source.connect(analyser);
+
+        source.connect(gainNode);
+        gainNode.connect(analyser);
         analyser.connect(audioCtx.destination);
+
         freqData = new Uint8Array(analyser.frequencyBinCount);
         hasAnalyser = true;
+
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(function () {});
+        }
       }
     } catch (e) {
       hasAnalyser = false;
@@ -956,6 +987,26 @@ setTimeout(revealPage, 1500);
     if (p && p.catch) {
       p.catch(function () {});
     }
+
+    // Плавное нарастание громкости
+    if (gainNode && audioCtx) {
+      const now = audioCtx.currentTime;
+      gainNode.gain.cancelScheduledValues(now);
+      gainNode.gain.setValueAtTime(0.0001, now);
+      gainNode.gain.exponentialRampToValueAtTime(1, now + FADE_DURATION);
+    } else {
+      // Fallback для браузеров без Web Audio
+      clearInterval(fadeTimer);
+      try { audio.volume = 0; } catch (e) {}
+      const start = performance.now();
+      fadeTimer = setInterval(function () {
+        const progress = Math.min(1, (performance.now() - start) / (FADE_DURATION * 1000));
+        const eased = 1 - Math.pow(1 - progress, 2);
+        try { audio.volume = eased; } catch (e) {}
+        if (progress >= 1) clearInterval(fadeTimer);
+      }, 40);
+    }
+
     lyricsSection.classList.add('playing');
   }
 
@@ -974,26 +1025,11 @@ setTimeout(revealPage, 1500);
 
   function updateLyricsAndOutro() {
     const t = getEffectiveTime();
-
     if (t >= OUTRO_START_TIME) {
       setOutro(true);
-      return;
-    }
-
-    setOutro(false);
-
-    const shifted = Math.max(0, t - LYRIC_DELAY);
-    const idx = getLineIndex(shifted);
-    setActive(idx);
-
-    if (activeIdx >= 0 && lines[activeIdx]) {
-      const start = LYRICS[activeIdx].time + LYRIC_DELAY;
-      const end = (activeIdx + 1 < LYRICS.length)
-        ? LYRICS[activeIdx + 1].time + LYRIC_DELAY
-        : OUTRO_START_TIME;
-      const span = Math.max(0.1, end - start);
-      const p = Math.max(0, Math.min(1, (t - start) / span));
-      lines[activeIdx].style.setProperty('--karaoke-fill', (p * 100).toFixed(1) + '%');
+    } else {
+      setOutro(false);
+      setActive(getLineIndex(Math.max(0, t - LYRIC_DELAY)));
     }
   }
 
