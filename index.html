@@ -383,14 +383,16 @@
     animation: eq 0.9s ease-in-out infinite alternate;
     animation-play-state: paused;
     opacity: 0.5;
+    transform: scaleY(0.25);
   }
   .eq i:nth-child(1) { animation-delay: -0.2s; }
   .eq i:nth-child(2) { animation-delay: -0.5s; }
   .eq i:nth-child(3) { animation-delay: -0.1s; }
   .eq i:nth-child(4) { animation-delay: -0.35s; }
   .lyrics-section.playing .eq i {
-    animation-play-state: running;
+    animation: none;
     opacity: 1;
+    transform: scaleY(0.25);
   }
   @keyframes eq {
     0%   { transform: scaleY(0.25); }
@@ -768,6 +770,8 @@ setTimeout(revealPage, 1500);
   const outroCaption = document.getElementById('outroCaption');
 
   const audio = document.getElementById('song');
+  const eqBars = document.querySelectorAll('.eq i');
+  const eqLevels = [0.3, 0.3, 0.3, 0.3];
 
   document.getElementById('songName').textContent = SONG_TITLE;
   document.getElementById('songArtist').textContent = SONG_ARTIST ? '— ' + SONG_ARTIST : '';
@@ -997,6 +1001,44 @@ setTimeout(revealPage, 1500);
     noteBeat.style.setProperty('--beat-glow', smoothedEnergy.toFixed(3));
     outroAura.style.setProperty('--aura-scale', (1 + smoothedEnergy * 0.36).toFixed(3));
     outroAura.style.setProperty('--aura-opacity', (0.55 + smoothedEnergy * 0.45).toFixed(3));
+
+    updateEqualizer();
+  }
+
+  function updateEqualizer() {
+    if (!eqBars.length) return;
+
+    const now = performance.now();
+    const bands = [
+      [1, 4],    // низкие (бас)
+      [4, 10],   // нижняя середина
+      [10, 20],  // середина
+      [20, 38]   // верх / высокие
+    ];
+
+    for (let b = 0; b < eqBars.length; b++) {
+      let target = 0.25;
+
+      if (!audio.paused) {
+        if (hasAnalyser && analyser && freqData) {
+          const range = bands[b] || bands[3];
+          const from = range[0];
+          const to = Math.min(range[1], freqData.length - 1);
+          let sum = 0;
+          for (let i = from; i <= to; i++) sum += freqData[i];
+          target = (sum / ((to - from + 1) || 1)) / 255;
+          target = 0.2 + target * 1.15;
+        } else {
+          // Fallback, если Web Audio недоступен
+          const wave = 0.5 + 0.5 * Math.sin(now * 0.006 * (1 + b * 0.23) + b * 1.7);
+          target = 0.2 + wave * 0.65;
+        }
+      }
+
+      target = Math.max(0.18, Math.min(1, target));
+      eqLevels[b] = eqLevels[b] * 0.72 + target * 0.28;
+      eqBars[b].style.transform = 'scaleY(' + eqLevels[b].toFixed(3) + ')';
+    }
   }
 
   /* ================== СЕРДЕЧКИ + ЦИКЛ ================== */
