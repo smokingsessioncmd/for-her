@@ -187,7 +187,8 @@
     overflow: hidden;
     -webkit-tap-highlight-color: transparent;
     opacity: 0;
-    animation: fadeIn 1.2s ease 1.6s forwards;
+    animation: fadeIn 1.2s ease 1.6s forwards,
+               btnBreathe 3.8s ease-in-out 2.8s infinite;
     transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
                 box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1),
                 border-color 0.5s ease;
@@ -278,6 +279,57 @@
     line-height: 1.5;
     color: #fdf5ec;
     margin-bottom: 40px;
+  }
+
+  .letter-line {
+    display: block;
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(4px);
+    transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+                filter 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .letter-line + .letter-line {
+    margin-top: 0.35em;
+  }
+  .main-experience.show .letter-line {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+
+  @property --aurora-angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+  }
+
+  .letter-card::before {
+    content: '';
+    position: absolute;
+    inset: -1.5px;
+    border-radius: 29.5px;
+    padding: 1.5px;
+    pointer-events: none;
+    background: conic-gradient(
+      from var(--aurora-angle),
+      rgba(255, 143, 177, 0.85),
+      rgba(255, 214, 180, 0.85),
+      rgba(167, 139, 250, 0.85),
+      rgba(255, 143, 177, 0.85)
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    filter: drop-shadow(0 0 10px rgba(255, 143, 177, 0.28));
+    animation: auroraRotate 6.5s linear infinite;
+    opacity: 0.9;
+  }
+
+  @keyframes auroraRotate {
+    to { --aurora-angle: 360deg; }
   }
 
   /* Блок с текстом песни */
@@ -516,6 +568,18 @@
 
   /* ---------- АНИМАЦИИ ---------- */
   @keyframes fadeIn { to { opacity: 1; } }
+  @keyframes btnBreathe {
+    0%, 100% {
+      box-shadow: 0 0 0 0 rgba(255, 143, 177, 0),
+                  0 10px 30px -12px rgba(255, 143, 177, 0.18);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+    50% {
+      box-shadow: 0 0 28px -4px rgba(255, 143, 177, 0.45),
+                  0 16px 40px -12px rgba(167, 139, 250, 0.35);
+      border-color: rgba(255, 214, 180, 0.48);
+    }
+  }
   @keyframes letterIn {
     to { opacity: 1; transform: translateY(0) rotateX(0); }
   }
@@ -544,6 +608,8 @@
     .eq i { animation: none; }
     .note-float, .outro-ring { animation: none; }
     .bg::after { animation: none; }
+    .letter-card::before { animation: none; }
+    .letter-line { opacity: 1; transform: none; filter: none; transition: none; }
   }
 
   /* Анимации запускаются только когда страница готова */
@@ -706,6 +772,24 @@ setTimeout(revealPage, 1500);
   document.getElementById('songName').textContent = SONG_TITLE;
   document.getElementById('songArtist').textContent = SONG_ARTIST ? '— ' + SONG_ARTIST : '';
   outroCaption.textContent = OUTRO_CAPTION;
+
+  /* Разбиваем текст письма по <br> на отдельные строки для поочерёдного появления */
+  const letterP = document.querySelector('.letter-card p');
+  if (letterP) {
+    const rawLines = letterP.innerHTML
+      .split(/<br\s*\/?>|\n/i)
+      .map(function (s) { return s.trim(); })
+      .filter(Boolean);
+
+    letterP.innerHTML = '';
+    rawLines.forEach(function (line, i) {
+      const span = document.createElement('span');
+      span.className = 'letter-line';
+      span.innerHTML = line;
+      span.style.transitionDelay = (0.3 + i * 0.32).toFixed(2) + 's';
+      letterP.appendChild(span);
+    });
+  }
 
   /* ================== ТЕКСТ ПЕСНИ ================== */
   const lines = [];
@@ -922,6 +1006,7 @@ setTimeout(revealPage, 1500);
   let W = 0, H = 0;
   const hearts = [];
   const bursts = [];
+  const dust = [];
   const COLORS = ['#ff8fb1', '#ffb3c9', '#f7d4b0', '#c4a7ff', '#ff9fbf'];
 
   function resize() {
@@ -1000,6 +1085,68 @@ setTimeout(revealPage, 1500);
     drawHeart(x, this.y, this.size, this.rot, this.color, this.alpha);
   };
 
+  const DUST_COLORS = ['#fff6e9', '#ffd3aa', '#ffb3c9', '#c4a7ff'];
+
+  function Dust() {
+    this.reset(true);
+  }
+  Dust.prototype.reset = function (initial) {
+    this.x = Math.random() * W;
+    this.y = initial ? Math.random() * H : H + 20;
+    this.size = 0.7 + Math.random() * 1.8;
+    this.vx = (Math.random() - 0.5) * 0.14;
+    this.vy = -0.05 - Math.random() * 0.18;
+    this.phase = Math.random() * Math.PI * 2;
+    this.twinkle = 0.012 + Math.random() * 0.024;
+    this.alpha = 0.25 + Math.random() * 0.55;
+    this.color = DUST_COLORS[(Math.random() * DUST_COLORS.length) | 0];
+    this.isStar = Math.random() < 0.22; // ~22% звёздочки
+  };
+  Dust.prototype.update = function () {
+    this.x += this.vx;
+    this.y += this.vy;
+    this.phase += this.twinkle;
+    if (this.y < -20) this.reset(false);
+    if (this.x < -20) this.x = W + 20;
+    if (this.x > W + 20) this.x = -20;
+  };
+  Dust.prototype.draw = function () {
+    const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(this.phase));
+    const a = this.alpha * tw;
+
+    ctx.save();
+    ctx.fillStyle = this.color;
+
+    if (this.isStar) {
+      const s = this.size * 2.8;
+      ctx.globalAlpha = a * 0.35;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, s * 0.7, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.globalAlpha = a;
+      ctx.beginPath();
+      ctx.moveTo(this.x, this.y - s);
+      ctx.quadraticCurveTo(this.x, this.y, this.x + s, this.y);
+      ctx.quadraticCurveTo(this.x, this.y, this.x, this.y + s);
+      ctx.quadraticCurveTo(this.x, this.y, this.x - s, this.y);
+      ctx.quadraticCurveTo(this.x, this.y, this.x, this.y - s);
+      ctx.fill();
+    } else {
+      ctx.globalAlpha = a * 0.22;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size * 3.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.globalAlpha = a;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  };
+
   function Burst(x, y, isTouch) {
     const cx = typeof x === 'number' ? x : W / 2;
     const cy = typeof y === 'number' ? y : H / 2;
@@ -1046,9 +1193,17 @@ setTimeout(revealPage, 1500);
 
   const count = W < 600 ? 14 : 26;
   for (let i = 0; i < count; i++) hearts.push(new Heart(true));
+  const dustCount = W < 600 ? 34 : 64;
+  for (let i = 0; i < dustCount; i++) dust.push(new Dust());
 
   function loop() {
     ctx.clearRect(0, 0, W, H);
+
+    for (let i = 0; i < dust.length; i++) {
+      dust[i].update();
+      dust[i].draw();
+    }
+
     for (let i = 0; i < hearts.length; i++) {
       hearts[i].update();
       hearts[i].draw();
